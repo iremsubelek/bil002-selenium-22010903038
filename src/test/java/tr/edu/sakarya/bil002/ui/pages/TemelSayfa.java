@@ -38,34 +38,52 @@ public abstract class TemelSayfa {
 
     /**
      * Öğeye tıklar ve eski sayfa kaybolana kadar bekler; böylece eski sayfadaki mesaj okunmaz.
-     * Sayfa tam yüklenmeden yapılan tıklama (yavaş CI makinesinde görülür) işlemeyebilir; bu yüzden
-     * önce sayfanın yüklenmesi beklenir, tıklama sayfayı değiştirmezse kısa bir süre sonra tekrarlanır.
+     * İlk tıklama sayfayı değiştirmezse (yavaş CI makinesinde görülür) tıklama JavaScript ile
+     * tekrarlanır. Süre dolarsa hata mesajı, her denemenin ne olduğunu ve sayfanın o anki durumunu söyler.
      */
     protected void tiklaVeYeniSayfayiBekle(By konum) {
         sayfaYuklenmesiniBekle();
         WebElement oge = bekle.until(ExpectedConditions.elementToBeClickable(konum));
-        bekle.until((ExpectedCondition<Boolean>) surucu -> tiklaVeSayfaDegistiMi(oge));
+        StringBuilder gunluk = new StringBuilder();
+        new WebDriverWait(driver, Duration.ofSeconds(15))
+                .withMessage(() -> "Tıklama sayfayı değiştirmedi: " + konum
+                        + " | denemeler: " + gunluk
+                        + " | adres: " + driver.getCurrentUrl()
+                        + " | yüklenme: " + yuklenmeDurumu())
+                .until((ExpectedCondition<Boolean>) surucu -> tiklaVeSayfaDegistiMi(oge, gunluk));
     }
 
-    private boolean tiklaVeSayfaDegistiMi(WebElement oge) {
+    private boolean tiklaVeSayfaDegistiMi(WebElement oge, StringBuilder gunluk) {
+        boolean ilkDeneme = gunluk.length() == 0;
         try {
-            oge.click();
+            if (ilkDeneme) {
+                oge.click();
+                gunluk.append("[tıklandı]");
+            } else {
+                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", oge);
+                gunluk.append("[JS ile tıklandı]");
+            }
         } catch (StaleElementReferenceException e) {
             return true;
         } catch (ElementClickInterceptedException e) {
+            gunluk.append("[tıklama engellendi]");
             return false;
         }
         try {
             new WebDriverWait(driver, TIKLAMA_SONRASI_BEKLEME).until(ExpectedConditions.stalenessOf(oge));
             return true;
         } catch (TimeoutException e) {
+            gunluk.append("[sayfa değişmedi]");
             return false;
         }
     }
 
     private void sayfaYuklenmesiniBekle() {
-        bekle.until((ExpectedCondition<Boolean>) surucu -> "complete".equals(
-                ((JavascriptExecutor) surucu).executeScript("return document.readyState")));
+        bekle.until((ExpectedCondition<Boolean>) surucu -> "complete".equals(yuklenmeDurumu()));
+    }
+
+    private String yuklenmeDurumu() {
+        return String.valueOf(((JavascriptExecutor) driver).executeScript("return document.readyState"));
     }
 
     /** Sayfanın üstündeki yeşil ya da kırmızı mesaj (kapatma işareti hariç). */
