@@ -1,5 +1,7 @@
 # BIL 002 Kısım 2: Selenium + Cucumber ile Web Otomasyonu
 
+[![Selenium UI Testleri](https://github.com/iremsubelek/bil002-selenium-22010903038/actions/workflows/ui-test.yml/badge.svg)](https://github.com/iremsubelek/bil002-selenium-22010903038/actions/workflows/ui-test.yml)
+
 Öğrenci: İrem Belek, 22010903038
 Kısım 1 reposu: https://github.com/iremsubelek/bil002-bankaccount-22010903038
 
@@ -8,7 +10,7 @@ Kısım 1 reposu: https://github.com/iremsubelek/bil002-bankaccount-22010903038
 https://the-internet.herokuapp.com
 
 Otomasyon öğrenmek için hazırlanmış, herkese açık bir deneme sitesidir. Reklam, CAPTCHA ve gerçek ödeme
-içermez; bu yüzden testler kararlı çalışır. Yalnızca sitenin kendi sayfasında yazan demo hesabı kullanılır.
+içermez. Yalnızca sitenin kendi sayfasında yazan demo hesabı kullanılır.
 
 ## Test edilen akışlar
 
@@ -28,6 +30,8 @@ mvn test "-Dheadless=true"    # pencere açılmadan
 ```
 
 Rapor: `target/cucumber-report.html`. Başarısız senaryoların ekran görüntüleri: `target/ekran-goruntuleri/`.
+GitHub Actions çalışmasından alınmış örnek rapor (14 çalışma, 14'ü geçti): [docs/cucumber-report.html](docs/cucumber-report.html).
+Test raporu (Kısım 2 bölümleri dahil): Kısım 1 reposunda `docs/RAPOR.md`.
 
 ## Yapı
 
